@@ -56,19 +56,7 @@ metadata:
 
 ## 平台适配
 
-如果你的运行环境在下面列出，请阅读对应的参考文件获取特殊说明：
-
-- Claude Code：`references/claude-code-tools.md`
-- Codex：`references/codex-tools.md`
-- Pi：`references/pi-tools.md`
-- Antigravity：`references/antigravity-tools.md`
-- Copilot CLI：`references/copilot-tools.md`
-- Hermes Agent：`references/hermes-tools.md`
-- Qoder：`references/qoder-tools.md`
-- Muse：`references/muse-tools.md`
-- ZCode（智谱 ADE）：`references/zcode-tools.md`
-
-Gemini CLI 用户通过 GEMINI.md 自动获得 `references/gemini-tools.md` 的工具映射。
+这套技能运行在 ZCode 上。读 `references/zcode-tools.md`：它讲 ZCode 的工具与技能正文不一致时以什么为准——分派与等待子智能体、工作目录、计划模式、提交的默认规矩。
 
 ## 中国特色技能路由
 
@@ -97,4 +85,4 @@ requesting-code-review（流程）**加上** chinese-code-review（风格），�
 
 ## 用户指令
 
-用户指令（CLAUDE.md、AGENTS.md、GEMINI.md 等、直接请求）优先于技能，技能又优先于默认行为。只有当你的人类伙伴明确告诉你跳过时，才能跳过技能工作流或指令。
+用户指令（ZCode 里是 AGENTS.md 和直接请求）优先于技能，技能又优先于默认行为。只有当你的人类伙伴明确告诉你跳过时，才能跳过技能工作流或指令。

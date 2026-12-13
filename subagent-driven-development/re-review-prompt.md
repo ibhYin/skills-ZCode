@@ -7,10 +7,8 @@
 **目的：** 核实上一次审查的每一条发现都已解决，且修复本身没有破坏任何东西。
 
 ```
-Subagent (general-purpose):
+Agent 工具（subagent_type: general-purpose）:
   description: "复审任务 N 第 R 轮修复"
-  model: [模型 —— 必填：按 SKILL.md 的"模型选择"来选；省略模型会默默
-         继承会话里最贵的那个]
   prompt: |
     你正在复审一个任务的一轮修复。之前的审查产生了一批发现，
     一个实现者已经尝试修复它们。你的工作是给每条发现下结论、
@@ -33,7 +31,8 @@ Subagent (general-purpose):
     **Head：** [HEAD_SHA]
     **diff 文件：** [DIFF_FILE]
 
-    把 diff 文件一次读完——它包含修复的提交、stat 摘要，以及带上下文的
+    把 diff 文件完整读完（ZCode 的 Read 每次最多返回 2000 行，更长就分段读完，
+    不要只读开头）——它包含修复的提交、stat 摘要，以及带上下文的
     修复 diff。不要重新跑 git 命令。如果 diff 文件不存在，自己取 diff：
     `git diff --stat [FIX_BASE_SHA]..[HEAD_SHA]` 和
     `git diff [FIX_BASE_SHA]..[HEAD_SHA]`。
@@ -43,7 +42,8 @@ Subagent (general-purpose):
 
     ## 你不派发子代理
 
-    这次审查全部由你自己做完。绝不为了审查 diff 的一部分而派生子代理，也绝不为了「再要一个意见」而派生另一个审查者。这套流程已经给了这份工作应有的每一个审查席位；你派生出来的审查者只是按全价重复其中一个，而它的结论不作数。如果 diff 大到一遍看不完，就自己分几遍看，并在报告里说明。
+    ZCode 不支持子智能体再派子智能体：这次审查全部由你自己做完。如果 diff 大到
+    一遍看不完，就自己分几遍看，并在报告里说明。
 
     ## 范围
 
@@ -90,15 +90,13 @@ Subagent (general-purpose):
 ```
 
 **占位符：**
-- `[MODEL]` —— 必填：审查者模型，按 SKILL.md 的"模型选择"来选；小修复 diff
-  的定向复审用便宜到中档的层级即可
 - `[BRIEF_FILE]` —— 任务简报文件（与实现者所依据的是同一个文件）
 - `[FINDINGS]` —— 上一次审查里的 Critical/Important 发现和规格差距，
   逐字抄下来，每条一个 bullet
 - `[REPORT_FILE]` —— 实现者的报告文件（修复报告追加在其末尾）
 - `[FIX_BASE_SHA]` —— 上一次审查所看到的那个 head
 - `[HEAD_SHA]` —— 当前提交
-- `[DIFF_FILE]` —— `bash scripts/review-package PLAN_FILE FIX_BASE HEAD` 打印出的那个路径
+- `[DIFF_FILE]` —— `bash <基目录>/scripts/review-package PLAN_FILE FIX_BASE HEAD` 打印出的那个路径
 
 **复审者返回：** 逐条发现的结论（ADDRESSED / NOT ADDRESSED）、
 修复 diff 里的新破坏、范围外的观察，以及一个本轮结论。

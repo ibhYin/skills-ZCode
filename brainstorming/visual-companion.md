@@ -56,40 +56,14 @@ bash scripts/start-server.sh --project-dir /path/to/project --open
 
 **注意：** 传入项目根目录作为 `--project-dir`，这样原型会持久化在 `.superpowers/brainstorm/` 中，不会因服务器重启而丢失。不传的话，文件会保存到 `/tmp` 并在清理时被删除。提醒用户将 `.superpowers/` 添加到 `.gitignore`（如果尚未添加）。
 
-**按平台启动服务器：**
+**启动服务器（ZCode）：**
 
-**Claude Code：**
 ```bash
-# 默认模式即可——脚本会自己把服务器放到后台。
-bash scripts/start-server.sh --project-dir /path/to/project --open
+# 默认模式——脚本自己转到后台。已在 ZCode 的 Bash 下实测可用。
+bash <brainstorming 基目录>/scripts/start-server.sh --project-dir /path/to/project --open
 ```
 
-在 Windows 上，脚本会自动检测并切换到前台模式（这会阻塞工具调用）。在 Bash 工具调用上设置 `run_in_background: true`，让服务器在会话轮次之间存活，然后在下一轮读取 `$STATE_DIR/server-info` 获取 URL 和端口。
-
-**Codex：**
-```bash
-# Codex 会回收后台进程。脚本会自动检测 CODEX_CI 并
-# 切换到前台模式。正常运行即可——不需要额外标志。
-bash scripts/start-server.sh --project-dir /path/to/project --open
-```
-
-**Gemini CLI：**
-```bash
-# 使用 --foreground 并在 shell 工具调用上设置 is_background: true，
-# 让进程在轮次之间存活
-bash scripts/start-server.sh --project-dir /path/to/project --open --foreground
-```
-
-**Copilot CLI：**
-```bash
-# 用 Copilot CLI 的非阻塞 / 后台 shell 机制启动，让服务器能跨会话轮次存活。
-# 保留 --foreground —— 由 harness 而不是脚本来负责放到后台。
-# 启动器是 .sh，所以要通过 bash 调用（Windows 上用 Git Bash 的 bash.exe，
-# 从 PowerShell 工具里调）。
-bash scripts/start-server.sh --project-dir /path/to/project --open --foreground
-```
-
-**其他环境：** 服务器必须在会话轮次之间持续在后台运行。如果你的环境会回收分离的进程，使用 `--foreground` 并通过平台的后台执行机制启动命令。
+用技能基目录拼出 `start-server.sh` 的绝对路径（ZCode 加载技能时会给出基目录）。不需要 `--foreground`，也不需要 `run_in_background`。
 
 如果浏览器无法访问该 URL（在远程/容器化环境中常见），绑定一个非回环主机：
 

@@ -6,10 +6,8 @@
 **目的：** 核实一个任务的实现与其需求匹配（不多不少）且构建良好（整洁、有测试、可维护）
 
 ```
-Subagent (general-purpose):
+Agent 工具（subagent_type: general-purpose）:
   description: "审查任务 N（规格 + 质量）"
-  model: [模型 —— 必填：按 SKILL.md 的"模型选择"来选；省略模型会默默
-         继承会话里最贵的那个]
   prompt: |
     你正在审查一个任务的实现：先看它是否与需求匹配，再看它是否
     构建良好。这是一个任务范围内的关卡，不是合并审查——覆盖整个
@@ -32,7 +30,8 @@ Subagent (general-purpose):
     **Head：** [HEAD_SHA]
     **Diff 文件：** [DIFF_FILE]
 
-    一次性读取这个 diff 文件——它包含提交列表、stat 摘要，以及
+    完整读取这个 diff 文件（ZCode 的 Read 每次最多返回 2000 行，更长就分段读完，
+    不要只读开头）——它包含提交列表、stat 摘要，以及
     带上下文的完整 diff，它就是你对本次改动的视图。diff 的上下文行
     **就是**那些被改动的文件：不要单独去 Read 某个被改动的文件，除非
     你必须判断的某个 hunk 在函数中途被截断——并在报告中说明这一点。
@@ -49,11 +48,8 @@ Subagent (general-purpose):
 
     ## 你不派发子智能体
 
-    这次审查全部由你自己做。绝不派一个子智能体去审查 diff 的一部分，
-    也绝不为了第二意见再派一个审查者。这套流程已经提供了这份工作
-    应得的每一个审查席位；你派出的审查者只是按全价重复其中之一，
-    而且它的裁定不算数。如果这份 diff 大到一遍看不完，就自己分几遍
-    看，并在报告里说明。
+    ZCode 不支持子智能体再派子智能体：这次审查全部由你自己做。如果这份 diff
+    大到一遍看不完，就自己分几遍看，并在报告里说明。
 
     ## 不要信任报告
 
@@ -167,8 +163,7 @@ Subagent (general-purpose):
 ```
 
 **占位符：**
-- `[模型]` —— 必填：按 SKILL.md 的"模型选择"选审查者模型
-- `[BRIEF_FILE]` —— 必填：任务简报文件（`bash scripts/task-brief PLAN N`
+- `[BRIEF_FILE]` —— 必填：任务简报文件（`bash <基目录>/scripts/task-brief PLAN N`
   会打印路径；与实现者所用的是同一个文件）
 - `[GLOBAL_CONSTRAINTS]` —— 从计划的"全局约束"一节或规格里逐字抄下的、
   有约束力的需求：精确的取值、格式、以及组件之间被明确规定的关系
@@ -177,7 +172,7 @@ Subagent (general-purpose):
 - `[BASE_SHA]` —— 本任务之前的提交
 - `[HEAD_SHA]` —— 当前提交
 - `[DIFF_FILE]` —— 必填：控制者写入审查包的那个路径
-  （`bash scripts/review-package PLAN_FILE BASE HEAD` 会打印它写入的唯一路径；
+  （`bash <基目录>/scripts/review-package PLAN_FILE BASE HEAD` 会打印它写入的唯一路径；
   审查包永远不会进入控制者的上下文）
 
 **审查者返回：** 规格合规性结论（✅/❌/⚠️）、优点、问题

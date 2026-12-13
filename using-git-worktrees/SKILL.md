@@ -44,11 +44,12 @@ git rev-parse --show-superproject-working-tree 2>/dev/null
 
 **如果 `GIT_DIR == GIT_COMMON`（或在 submodule 内）：** 你在一个普通的仓库检出里。
 
-用户是否已经在你的 instructions 里表明过 worktree 偏好？如果没有，创建 worktree 之前先征求同意：
+用户是否已经在你的 instructions 里表明过 worktree 偏好？如果没有，创建 worktree 之前先征求同意——用 ZCode 的 `AskUserQuestion` 问，恰好两个选项：
 
-> "你希望我搭一个隔离的 worktree 吗？它能保护你当前分支不被改动。"
+> **搭建隔离的 worktree** —— 能保护你当前分支不被改动。
+> **就在当前检出里工作** —— 不建 worktree。
 
-如果用户已声明过偏好，直接遵循，不再询问。如果用户拒绝同意，原地工作并跳到步骤 2。
+如果用户已声明过偏好，直接遵循，不再询问。如果用户拒绝，就地工作，但若当前在默认分支上，先切出一个功能分支再开始（ZCode 的规矩是不在默认分支上直接实现）——然后跳到步骤 2。
 
 ## 步骤 1：创建隔离工作区
 
@@ -56,7 +57,7 @@ git rev-parse --show-superproject-working-tree 2>/dev/null
 
 ### 1a. 原生 Worktree 工具（首选）
 
-用户已经请求隔离工作区（步骤 0 已获同意）。你是否已经有创建 worktree 的方法？可能是名为 `EnterWorktree`、`WorktreeCreate` 的工具、`/worktree` 命令，或 `--worktree` 标志。如果有，用它，然后跳到步骤 2。
+用户已经请求隔离工作区（步骤 0 已获同意）。ZCode 没有面向智能体的原生 worktree 工具——桌面端的 worktree 功能不在会话的工具列表里——所以在 ZCode 上这一步通常不成立，直接进入 1b。换到一个确有原生工具的环境时才找它：可能名为 `EnterWorktree`、`WorktreeCreate`，或是一个 `/worktree` 命令。有就用它，然后跳到步骤 2。
 
 原生工具自动处理目录放置、分支创建和清理。在你已经有原生工具的情况下使用 `git worktree add`，会创建你的 harness 看不到也无法管理的"幻影状态"。
 
@@ -105,11 +106,14 @@ git worktree add "$path" -b "$BRANCH_NAME"
 cd "$path"
 ```
 
+
+**建好之后不依赖 `cd`。** ZCode 的 Bash 只在下一条命令仍落在会话工作目录内时才保留 `cd`，而读写文件的工具一律用绝对路径。把工作树的绝对路径记下来：命令写成 `git -C <工作树> …` 或 `cd <工作树> && …` 的单条形式，读写和编辑文件用绝对路径。
+
 **沙盒回退：** 如果 `git worktree add` 因权限错误（沙盒拒绝）失败，告诉用户沙盒阻止了 worktree 创建，你将在当前目录原地工作。然后原地运行 setup 和基线测试。
 
 ## 步骤 2：项目设置
 
-自动检测并运行相应的设置命令：
+依赖环境在仓库外面时（Python 的 conda／venv、全局安装的工具链），新工作树直接共用它，**不要重装**——只有环境位于工作树内部时（`node_modules`、仓库内的 venv 等）才需要在新工作树里重装。重装会改动用户的环境，拿不准就问一句。确实需要重装时，自动检测并运行相应的设置命令：
 
 ```bash
 # Node.js
@@ -128,7 +132,7 @@ if [ -f go.mod ]; then go mod download; fi
 
 ## 步骤 3：验证基线干净
 
-运行测试确保工作区初始状态干净：
+运行测试确保工作区初始状态干净（套件较长时用 ZCode 的后台运行，别让单次调用撞上 10 分钟的前台上限；结果到达之前不要宣称通过）：
 
 ```bash
 # 使用项目对应的命令
@@ -153,7 +157,8 @@ npm test / cargo test / pytest / go test ./...
 |------|------|
 | 已在 linked worktree 内 | 跳过创建（步骤 0） |
 | 在 submodule 内 | 按普通仓库处理（步骤 0 守卫） |
-| 有原生 worktree 工具 | 用它（步骤 1a） |
+| 用户拒绝 worktree | 就地工作；在默认分支上则先切功能分支 |
+| 有原生 worktree 工具（ZCode 上没有） | 用它（步骤 1a） |
 | 没有原生工具 | git worktree 回退（步骤 1b） |
 | `.worktrees/` 存在 | 用它（验证已忽略） |
 | `worktrees/` 存在 | 用它（验证已忽略） |

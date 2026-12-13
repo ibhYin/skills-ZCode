@@ -38,6 +38,8 @@ HEAD_SHA=$(git rev-parse HEAD)
 
 使用 Agent 工具，指定 `general-purpose` 类型，填写 `code-reviewer.md` 中的模板
 
+分派不阻塞：说明在等审查，然后结束回合，报告会以通知送达。改动还没有提交时，把 `git status --porcelain` 和 `git diff <BASE_SHA>` 的输出重定向到一个文件交给审查者，并注明哪些新文件尚未纳入 git。
+
 **占位符说明：**
 - `{DESCRIPTION}` - 你刚完成的内容简要说明
 - `{PLAN_OR_REQUIREMENTS}` - 预期功能

@@ -16,7 +16,7 @@ metadata:
 用证据报告发生了什么。你负责报告，不负责诊断 superpowers。superpowers 要不要改，
 由分诊这份打包材料或这条 issue 的人决定。
 
-**核心原则：** 每条发现都要引用 `path:line`。没有引用，就不算发现。每个数字都来自
+**核心原则：** 每条发现都要引用一条可定位的记录——rollout 文件的 `path:line`，或 ZCode 数据库里的"表名/行 id"（见 `references/zcode-sessions.md`）。没有引用，就不算发现。每个数字都来自
 会话记录或你亲自跑过的命令，绝不凭记忆。
 
 ## 工作流
@@ -28,7 +28,8 @@ metadata:
    （耗时、token、重复动作、某一个具体动作）。"太慢了"是抱怨，不是问题陈述。
    记下目标是否是一份 superpowers bug 报告。
 2. **定位。** 按 `references/session-discovery.md` 把每个会话解析成经过核实的
-   绝对文件系统路径。确认过往会话时，引用它的第一条提示词和时间戳，并列出你排除的
+   绝对文件系统路径。在 ZCode 上先读 `references/zcode-sessions.md`——它给出会话记录的位置、
+   各字段的含义和引用格式。确认过往会话时，引用它的第一条提示词和时间戳，并列出你排除的
    每个候选及理由，没有就写"none"。枚举子智能体的会话记录。创建
    `~/.superpowers/diagnosing-superpowers/<session-id>/`，把路径告诉你的伙伴，
    在其中填写 `templates/case.md`，环境与技能观察遵循其中的来源标注规则。

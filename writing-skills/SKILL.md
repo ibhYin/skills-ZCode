@@ -14,7 +14,7 @@ metadata:
 
 **编写技能就是将测试驱动开发应用于流程文档。**
 
-**个人技能存放在你所用运行环境的技能目录中**（Claude Code 上是 `~/.claude/skills/`）——其他运行环境的路径见 [codex-tools.md](../using-superpowers/references/codex-tools.md) 或 [gemini-tools.md](../using-superpowers/references/gemini-tools.md)。Codex、Copilot CLI 和 Gemini CLI 也都认 `~/.agents/skills/`，作为跨运行环境的别名。
+**个人技能存放在 ZCode 的技能目录里：**`~/.zcode/skills/<name>/SKILL.md`（用户级，所有工作区共享，目录必须单层），或跨工具的别名目录 `~/.agents/skills/`；项目级是 `<项目>/.zcode/skills/`，同名时 `.zcode` 优先。ZCode 官方自带的 `skill-creator` 技能讲的是 ZCode 的技能规范（目录、frontmatter、触发方式）；本技能讲的是怎么把一件事写成能被遵守的技能——两者叠加使用。
 
 你编写测试用例（带子智能体的压力场景），观察它们失败（基线行为），编写技能（文档），观察测试通过（智能体遵守规则），然后重构（堵住漏洞）。
 
@@ -22,11 +22,11 @@ metadata:
 
 **必需背景：** 在使用此技能前，你必须理解 test-driven-development。该技能定义了基本的红-绿-重构循环。本技能将 TDD 适配到文档编写中。
 
-**官方指南：** Anthropic 官方的技能编写最佳实践请参见 anthropic-best-practices.md。该文档提供了补充本技能 TDD 导向方法的额外模式和指南。
+**官方指南：** Anthropic 官方的技能编写最佳实践请参见 anthropic-best-practices.md。该文档提供了补充本技能 TDD 导向方法的额外模式和指南（它是针对 Claude 写的，其中关于渐进披露和描述写法的原则与平台无关）。
 
 ## 什么是技能？
 
-**技能**是经过验证的技术、模式或工具的参考指南。技能帮助未来的 Claude 实例找到并应用有效的方法。
+**技能**是经过验证的技术、模式或工具的参考指南。技能帮助未来的智能体实例找到并应用有效的方法。
 
 **技能是：** 可复用的技术、模式、工具、参考指南
 
@@ -60,7 +60,7 @@ metadata:
 **不要创建：**
 - 一次性解决方案
 - 其他地方有充分文档的标准实践
-- 项目特定的约定（放在 CLAUDE.md 中）
+- 项目特定的约定（放在 AGENTS.md 中）
 - 机械性约束（如果可以用正则/验证强制执行，就自动化——文档留给需要判断的场景）
 
 ## 技能类型
@@ -664,12 +664,12 @@ helper1、helper2、step3、pattern4
 - [ ] 支持文件仅用于工具或大量参考
 
 **部署：**
-- [ ] 将技能提交到 git 并推送到你的 fork（如果已配置）
+- [ ] 用户要求时，把技能提交到 git（ZCode 默认用户不提就不提交）
 - [ ] 考虑通过 PR 贡献回去（如果具有广泛用途）
 
 ## 发现工作流
 
-未来的 Claude 如何找到你的技能：
+未来的智能体如何找到你的技能：
 
 1. **遇到问题**（"测试不稳定"）
 3. **找到技能**（描述匹配）
